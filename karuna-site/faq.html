@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Questions</title>
+<link rel="stylesheet" href="style.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet"></head><body>
+<main><div class="pagehead"><div class="wrap"><h1>Questions</h1><p>Ask us anything about Karuna. Our team answers every question.</p></div></div><section><div class="wrap" style="max-width:720px">
+<label for="q"><b>Ask us anything about Karuna</b></label><textarea id="q" rows="3" maxlength="300"></textarea><p><button class="btn" id="ask">Ask</button></p><div id="out" aria-live="polite"></div>
+<h2 style="margin-top:3rem">Answered questions</h2><div id="list"><p>Loading…</p></div></div></section></main>
+<script src="site.js"></script>
+<script type="module">
+import {firebaseConfig as cfg} from './firebase-config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,collection,getDocs,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const stop=new Set('what when where which would could should about does have this that with your from they there their will how can are the and for you our any who why is it do to of in on a an i be we'.split(' '));
+const words=s=>new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w)));
+const sim=(a,b)=>{const x=words(a),y=words(b);if(!x.size||!y.size)return false;let n=0;x.forEach(w=>y.has(w)&&n++);return n>=2&&n/Math.min(x.size,y.size)>=.5||n/Math.min(x.size,y.size)>=.8};
+let db,all=[];
+try{if(cfg.apiKey.startsWith('PASTE'))throw 0;db=getFirestore(initializeApp(cfg));
+all=(await getDocs(collection(db,'questions'))).docs.map(d=>d.data());
+const a=all.filter(x=>x.status=='answered');
+$('list').innerHTML=a.length?a.map(x=>`<details><summary>${esc(x.question)}</summary><p>${esc(x.answer)}</p></details>`).join(''):'<p>No answers yet. Be the first to ask.</p>';
+}catch(e){$('list').innerHTML='<p>The questions feature is not connected yet.</p>';$('ask').disabled=true}
+const post=async t=>{try{await addDoc(collection(db,'questions'),{question:t,status:'pending',created:serverTimestamp()});
+$('out').innerHTML='<div class="note">Thank you. Your question was sent to the team. It will appear here once answered.</div>';$('q').value=''}catch(e){$('out').innerHTML='<div class="note">Could not send. Please try again.</div>'}};
+$('ask').onclick=()=>{const t=$('q').value.trim();if(t.length<8){$('out').innerHTML='<div class="note">Please write your question in a full sentence.</div>';return}
+const m=all.filter(x=>sim(t,x.question)),ans=m.filter(x=>x.status=='answered');
+if(!m.length)return post(t);
+if(!ans.length){$('out').innerHTML='<div class="note">A similar question has already been asked and is waiting for an answer. Please check back in a few days.</div>';return}
+$('out').innerHTML='<div class="note"><p>Similar questions have already been answered. Want to see them?</p><button class="btn" id="y">Yes, show me</button> <button class="btn alt" id="n">No, post my question</button></div>';
+$('n').onclick=()=>post(t);
+$('y').onclick=()=>{$('out').innerHTML=ans.map(x=>`<details open><summary>${esc(x.question)}</summary><p>${esc(x.answer)}</p></details>`).join('')+'<p><button class="btn" id="s">Still not answered? Post my question</button></p>';$('s').onclick=()=>post(t)}};
+</script></body></html>
