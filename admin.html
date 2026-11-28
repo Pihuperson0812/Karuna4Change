@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Owner page</title><link rel="stylesheet" href="style.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet"></head><body>
 <main><section><div class="wrap" style="max-width:720px"><h1>Owner page</h1>
-<div id="login"><p>Sign in to answer questions.</p><p><input id="e" type="email" placeholder="Email" autocomplete="username"></p><p><input id="p" type="password" placeholder="Password" autocomplete="current-password"></p><p><button class="btn" id="go">Sign in</button> <span id="err"></span></p></div>
+<div id="login"><p>Enter the owner password to answer questions.</p><p><input id="p" type="password" placeholder="Owner password" autocomplete="current-password"></p><p><button class="btn" id="go">Sign in</button> <span id="err"></span></p></div>
 <div id="app" hidden><p><button class="btn alt" id="out">Sign out</button></p><div id="todo"></div></div></div></section></main>
 <script type="module">
 import {firebaseConfig as cfg} from './firebase-config.js';
@@ -9,7 +9,7 @@ import {getFirestore,collection,getDocs,doc,updateDoc,deleteDoc} from 'https://w
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const app=initializeApp(cfg),db=getFirestore(app),au=getAuth(app);
-$('go').onclick=()=>signInWithEmailAndPassword(au,$('e').value,$('p').value).catch(()=>$('err').textContent='Wrong email or password.');
+$('go').onclick=()=>signInWithEmailAndPassword(au,cfg.adminEmail,$('p').value).catch(()=>$('err').textContent='Wrong email or password.');
 $('out').onclick=()=>signOut(au);
 onAuthStateChanged(au,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u)load()});
 async function load(){const qs=(await getDocs(collection(db,'questions'))).docs,p=qs.filter(d=>d.data().status=='pending'),a=qs.filter(d=>d.data().status=='answered');

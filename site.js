@@ -4,4 +4,4 @@ form:'https://docs.google.com/forms/d/e/1FAIpQLSefn5jKkRhtAWhhZWW4dZeTgOF52RRuA-
 const P=[['index.html','Home'],['members.html','Our team'],['faq.html','Questions']],cur=location.pathname.split('/').pop()||'index.html';
 document.title=document.title+' | '+SITE.name;
 document.body.insertAdjacentHTML('afterbegin',`<header><nav><a class="logo" href="index.html">${SITE.name}</a>${P.map(p=>`<a href="${p[0]}" class="${p[0]==cur?'on':''}">${p[1]}</a>`).join('')}<a class="btn" href="${SITE.form}" target="_blank" rel="noopener">Join us</a></nav></header>`);
-document.body.insertAdjacentHTML('beforeend',`<footer><div class="wrap">${SITE.name}, a teen-led animal welfare initiative in Pune. <a href="${SITE.insta}" target="_blank" rel="noopener">Instagram @karuna4change</a></div></footer>`);
+document.body.insertAdjacentHTML('beforeend',`<footer><div class="wrap">${SITE.name}, a teen-led animal welfare initiative in Pune. <a href="${SITE.insta}" target="_blank" rel="noopener">Instagram @karuna4change</a> · <a href="admin.html">Owner login</a></div></footer>`);
